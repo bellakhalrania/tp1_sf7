@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use Symfony\Component\Validator\Constraints as Assert;
 use App\Repository\ArticleRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -14,10 +15,22 @@ class Article
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
+    #[Assert\NotBlank(message: 'Le nom est obligatoire.')]
+    #[ORM\Column(length: 255)]
+     #[Assert\Length(
+        min: 5,
+        max: 50,
+        minMessage: 'Le nom d\'un article doit contenir au moins {{ limit }} caractère.',
+        maxMessage: 'Le nom d\'un article ne peut pas dépasser {{ limit }} caractères.'
+    )]
     private ?string $Nom = null;
 
-    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 0, nullable: true)]
+    #[Assert\NotBlank(message: 'Le prix est obligatoire.')]
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 0)]
+     #[Assert\NotEqualTo(
+        value: 0,
+        message: 'Le prix d\'un article doit être supérieur à zéro.'
+    )]
     private ?string $Prix = null;
 
     public function getId(): ?int

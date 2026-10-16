@@ -10,7 +10,8 @@ use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Attribute\Route; // Symfony >= 6.2 (sinon : Annotation\Route)
+use Symfony\Component\Routing\Attribute\Route; 
+use App\Form\ArticleType;
 
 class IndexController extends AbstractController
 {
@@ -46,16 +47,15 @@ class IndexController extends AbstractController
     {
         $article = new Article();
 
-        $form = $this->createFormBuilder($article)
+       /* $form = $this->createFormBuilder($article)
             ->add('nom', TextType::class)
             ->add('prix', TextType::class)
             ->add('save', SubmitType::class, ['label' => 'Créer'])
-            ->getForm();
-
+            ->getForm(); */
+        $form = $this->createForm(ArticleType::class, $article);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            // $article est déjà hydraté par le formulaire
             $em->persist($article);
             $em->flush();
 
@@ -80,12 +80,13 @@ class IndexController extends AbstractController
     #[Route('/article/edit/{id}', name: 'edit_article', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function edit(Request $request, Article $article, EntityManagerInterface $em): Response
     {
-        $form = $this->createFormBuilder($article)
+      /*  $form = $this->createFormBuilder($article)
             ->add('nom', TextType::class)
             ->add('prix', TextType::class)
             ->add('save', SubmitType::class, ['label' => 'Modifier'])
             ->getForm();
-
+*/
+        $form = $this->createForm(ArticleType::class, $article);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
