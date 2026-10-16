@@ -24,12 +24,12 @@ Master sending an array of data to Twig views
 Master handling an array of data in Twig views
 
 ### TP4 :
-# create database:
+#### create database:
 php bin/console doctrine:database:create
-# create entity Article:
+#### create entity Article:
 php bin/console make:entity Article
 php bin/console make:crud Article
-# create table Article:
+#### create table Article:
 php bin/console make:migration
 php bin/console doctrine:migrations:migrate 
 
