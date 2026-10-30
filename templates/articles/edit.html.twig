@@ -3,7 +3,13 @@
 
 {% block body %}
     {{ form_start(form) }}
+
     {{ form_widget(form) }}
+        {% if form.vars.data and form.vars.data.photoFilename %}  
+        <div class="mb-3">
+            <img src="{{ asset('uploads/photos/' ~ form.vars.data.photoFilename) }}" alt="Photo actuelle" width="150" class="img-thumbnail">
+        </div>
+    {% endif %}
     <button type="submit" class="ctn btn-success">Modifier</button>
     {{ form_end(form) }}
 {% endblock %}
