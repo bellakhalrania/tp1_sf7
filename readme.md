@@ -36,3 +36,11 @@ php bin/console doctrine:migrations:migrate
 php bin/console cache:clear
 
 symfony server:start
+### TP5 :
+Add custum form controle
+### TP6 :
+php bin/console make:entity Categorie
+DELETE FROM article;
+
+php bin/console make:migration
+php bin/console doctrine:migrations:migrate

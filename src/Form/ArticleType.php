@@ -3,9 +3,12 @@
 namespace App\Form;
 
 use App\Entity\Article;
+use App\Entity\Categorie;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+
 
 class ArticleType extends AbstractType
 {
@@ -14,6 +17,11 @@ class ArticleType extends AbstractType
         $builder
             ->add('Nom')
             ->add('Prix')
+            ->add('Categorie', EntityType::class, [
+                'class' => Categorie::class,
+                'choice_label' => 'titre',
+                'label' => 'Catégorie',
+            ])
         ;
     }
 

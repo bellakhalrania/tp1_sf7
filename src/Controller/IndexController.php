@@ -3,6 +3,8 @@
 namespace App\Controller;
 
 use App\Entity\Article;
+use App\Entity\Categorie;
+use App\Form\CategorieType;
 use App\Repository\ArticleRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -112,5 +114,24 @@ class IndexController extends AbstractController
         $em->flush();
 
         return $this->redirectToRoute('article_list');
+    }
+
+    #[Route('/categorie/new', name: 'new_categorie', methods: ['GET', 'POST'])]
+    public function newCategorie(Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $categorie = new Categorie();
+        $form = $this->createForm(CategorieType::class, $categorie);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->persist($categorie);
+            $entityManager->flush();
+
+            return $this->redirectToRoute('article_list');
+        }
+
+        return $this->render('categories/newCategorie.html.twig', [
+            'form' => $form->createView(),
+        ]);
     }
 }

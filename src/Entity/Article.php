@@ -17,7 +17,7 @@ class Article
 
     #[Assert\NotBlank(message: 'Le nom est obligatoire.')]
     #[ORM\Column(length: 255)]
-     #[Assert\Length(
+    #[Assert\Length(
         min: 5,
         max: 50,
         minMessage: 'Le nom d\'un article doit contenir au moins {{ limit }} caractère.',
@@ -32,6 +32,9 @@ class Article
         message: 'Le prix d\'un article doit être supérieur à zéro.'
     )]
     private ?string $Prix = null;
+
+    #[ORM\ManyToOne(inversedBy: 'articles')]
+    private ?Categorie $categorie = null;
 
     public function getId(): ?int
     {
@@ -58,6 +61,18 @@ class Article
     public function setPrix(?string $Prix): static
     {
         $this->Prix = $Prix;
+
+        return $this;
+    }
+
+    public function getCategorie(): ?Categorie
+    {
+        return $this->categorie;
+    }
+
+    public function setCategorie(?Categorie $categorie): static
+    {
+        $this->categorie = $categorie;
 
         return $this;
     }
