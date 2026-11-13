@@ -44,3 +44,6 @@ DELETE FROM article;
 
 php bin/console make:migration
 php bin/console doctrine:migrations:migrate
+
+## TP7
+UPload image
