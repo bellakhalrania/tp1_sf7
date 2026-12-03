@@ -16,6 +16,19 @@ class CategorieRepository extends ServiceEntityRepository
         parent::__construct($registry, Categorie::class);
     }
 
+    /**
+     * @return Categorie[]
+     */
+    public function findAllWithArticles(): array
+    {
+        return $this->createQueryBuilder('c')
+            ->leftJoin('c.articles', 'a')
+            ->addSelect('a')
+            ->orderBy('c.id', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
 //    /**
 //     * @return Categorie[] Returns an array of Categorie objects
 //     */

@@ -22,7 +22,7 @@ class IndexController extends AbstractController
 #[Route('/', name: 'article_list', methods: ['GET'])]
 public function home(ArticleRepository $articleRepository): Response
 {
-    $articles = $articleRepository->findAll();
+    $articles = $articleRepository->findAllWithCategorie();
 
     return $this->render('articles/index.html.twig', [
         'articles' => $articles,
@@ -77,7 +77,8 @@ public function edit(Request $request, Article $article, EntityManagerInterface 
     $form->handleRequest($request);
 
     if ($form->isSubmitted() && $form->isValid()) {
-        $this->uploadPhoto($article, $form, $slugger);
+        $previousPhotoFilename = $article->getPhotoFilename();
+        $this->uploadPhoto($article, $form, $slugger, $previousPhotoFilename);
         $em->flush();
 
         return $this->redirectToRoute('article_list');
@@ -95,8 +96,11 @@ public function delete(Request $request, Article $article, EntityManagerInterfac
         throw $this->createAccessDeniedException('Token CSRF invalide.');
     }
 
+    $photoFilename = $article->getPhotoFilename();
+
     $em->remove($article);
     $em->flush();
+    $this->removePhotoFile($photoFilename);
 
     return $this->redirectToRoute('article_list');
 }
@@ -120,7 +124,7 @@ public function newCategorie(Request $request, EntityManagerInterface $entityMan
     ]);
 }
 
-private function uploadPhoto(Article $article, FormInterface $form, SluggerInterface $slugger): void
+private function uploadPhoto(Article $article, FormInterface $form, SluggerInterface $slugger, ?string $previousPhotoFilename = null): void
 {
     /** @var UploadedFile|null $photoFile */
     $photoFile = $form->get('photo')->getData();
@@ -136,9 +140,27 @@ private function uploadPhoto(Article $article, FormInterface $form, SluggerInter
                 $newFilename
             );
             $article->setPhotoFilename($newFilename);
+            $this->removePhotoFile($previousPhotoFilename);
         } catch (FileException $e) {
             $this->addFlash('danger', "Erreur lors de l'envoi de l'image");
         }
+    }
+}
+
+private function removePhotoFile(?string $photoFilename): void
+{
+    if (!$photoFilename) {
+        return;
+    }
+
+    $photoPath = sprintf('%s/%s', (string) $this->getParameter('photos_directory'), $photoFilename);
+
+    if (!is_file($photoPath)) {
+        return;
+    }
+
+    if (!unlink($photoPath)) {
+        throw new \RuntimeException(sprintf("Impossible de supprimer l'image : %s", $photoFilename));
     }
 }
 }
